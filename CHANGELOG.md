@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 
 ## [Unreleased]
 
+### Fixed
+
+- Lua error in the totem check when the game hides totem data from addons out of combat
+
 ## [0.2.1] - 2026-11-27
 
 ### Changed

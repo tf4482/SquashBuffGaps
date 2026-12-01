@@ -28,22 +28,26 @@ local function Secret(value)
   return issecretvalue ~= nil and issecretvalue(value)
 end
 
--- totem item whose totem no longer exists; only checked out of combat, where totem data is
--- readable; in combat the game's own display stays untouched
+-- totem item whose totem no longer exists; only checked out of combat and with readable
+-- data (can be secret out of combat too), else the game's own display stays untouched
 local function Stale(item)
   local data, cooldownID = item.totemData, item.cooldownID
   if InCombatLockdown() or Secret(data) or Secret(cooldownID) then
     return false
   end
   if data then
-    if not data.slot then
+    local slot, dataSpellID = data.slot, data.spellID
+    if Secret(slot) or Secret(dataSpellID) or not slot then
       return false
     end
     -- remember totem items until the frame gets another cooldown
     totemItems[item] = cooldownID
     -- empty slots still report haveTotem = true, but with no spell and no duration
-    local have, _, _, duration, _, _, spellID = GetTotemInfo(data.slot)
-    return not have or duration == 0 or spellID ~= data.spellID
+    local have, _, _, duration, _, _, spellID = GetTotemInfo(slot)
+    if Secret(have) or Secret(duration) or Secret(spellID) then
+      return false
+    end
+    return not have or duration == 0 or spellID ~= dataSpellID
   end
   if totemItems[item] == nil or totemItems[item] ~= cooldownID then
     totemItems[item] = nil
@@ -51,7 +55,8 @@ local function Stale(item)
   end
   -- totem gone but Blizzard keeps the item active through its linked spell; keep it only
   -- while the buff the totem gives is still on
-  return item.auraInstanceID == nil
+  local aura = item.auraInstanceID
+  return not Secret(aura) and aura == nil
 end
 
 -- fade stale totem items out and bring back the ones that are fine again
@@ -376,7 +381,7 @@ end
 -- player buffs changed: a totem buff may have ended
 events.UNIT_AURA = ScheduleCheck
 
--- combat over: totem data is readable again
+-- combat over: totem data may be readable again
 events.PLAYER_REGEN_ENABLED = ScheduleCheck
 
 -- one frame dispatching all events above; unit events only for the player

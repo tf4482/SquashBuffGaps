@@ -65,7 +65,8 @@ Settings page under Options > AddOns:
 - Vertical bars: `/sbg bars on` stacks the active bars without holes from the start edge.
 - Bars anchored above the player frame: `/sbg grow up` stacks them upward from the bottom.
 - In Edit Mode: click Tracked Bars, tick "Close Gaps" below the dialog and pick "Up".
-- Totemic Recall leaves some totems on screen: out of combat they disappear on their own.
+- Totemic Recall leaves some totems on screen: out of combat they disappear on their
+  own, once the game lets addons read totem data.
 - Back to the game's own spacing: `/sbg icons off` and `/sbg bars off`.
 - Icons closed on one character only: `/sbg character on`, then `/sbg icons on`.
 
